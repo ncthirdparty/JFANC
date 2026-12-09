@@ -33,13 +33,23 @@
         #preview p:last-child {
             margin-bottom: 0;
         }
+        .output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+        }
         #output {
             white-space: pre-wrap;
             background: #f4f4f4;
             padding: 15px;
             border: 1px solid #ddd;
-            margin-top: 20px;
+            margin-top: 10px;
             font-family: monospace;
+            font-size: 14px;
+        }
+        .copy-btn {
+            padding: 6px 14px;
             font-size: 14px;
         }
     </style>
@@ -58,12 +68,24 @@
 
 <div id="preview"></div>
 
-<h3>Copy This HTML:</h3>
+<div class="output-header">
+    <h3>Copy This HTML:</h3>
+    <button class="copy-btn" id="copyBtn" onclick="copyCode()" style="display: none;">Copy All Code</button>
+</div>
 <div id="output"></div>
 
 <script>
+function copyCode() {
+    const codeText = document.getElementById("output").textContent;
+    const btn = document.getElementById("copyBtn");
+    navigator.clipboard.writeText(codeText).then(() => {
+        btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = "Copy All Code", 1500);
+    });
+}
+
 function generateArticle() {
-    const title = document.getElementById("titleInput").value;
+    const title = document.getElementById("titleInput").value.trim();
     const desc  = document.getElementById("descInput").value;
 
     // Get current date/time in Eastern Time (EST/EDT)
@@ -79,17 +101,14 @@ function generateArticle() {
         hour12: true
     });
 
-    // Turn the description into real paragraphs.
-    // - Blank line (double Enter) = new paragraph
-    // - Single newlines inside a paragraph are kept as <br>
+    // Turn each separate paragraph block into its own <p> element
     const paragraphs = desc
-        .split(/\n\s*\n/)          // split on one or more blank lines
+        .split(/\n\s*\n/)
         .map(block => block.trim())
         .filter(block => block.length > 0)
         .map(block => {
-            // preserve single line breaks inside the paragraph
             const withBreaks = block.replace(/\n/g, '<br>');
-            return `<p>${withBreaks}</p>`;
+            return `    <p>${withBreaks}</p>`;
         })
         .join('\n');
 
@@ -97,12 +116,13 @@ function generateArticle() {
 <article class="news-article">
     <h2>${title}</h2>
     <p class="byline">Published: ${estTime}</p>
-    ${paragraphs}
+${paragraphs}
 </article>
 `.trim();
 
     document.getElementById("preview").innerHTML = articleHTML;
     document.getElementById("output").textContent = articleHTML;
+    document.getElementById("copyBtn").style.display = "inline-block";
 }
 </script>
 
